@@ -1,0 +1,20 @@
+{
+  "users": [
+    {
+      "user_id": "david_nit",
+      "user_name": "David",
+      "password": "david11",
+      "email": "david@microsoft.com",
+      "id": "yl019V1h3zY"
+    },
+    {
+      "user_id": "kiran_rao",
+      "user_name": "Kiran Rao",
+      "password": "kiran",
+      "email": "kiran@gmail.com",
+      "id": "QLV_Ps3FDdQ"
+    }
+  ],
+  "appointments": [],
+  "$schema": "./node_modules/json-server/schema.json"
+}
