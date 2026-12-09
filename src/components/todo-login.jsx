@@ -7,7 +7,7 @@ import { useNavigate } from "react-router-dom"
 export function ToDoLogin(props){
 
 
-    const [cookies, setCookie, removeCookie] = useCookies(['username']);
+    const [cookies, setCookie, removeCookie] = useCookies(['username', 'userid']);
 
     let navigate = useNavigate();
 
@@ -24,6 +24,7 @@ export function ToDoLogin(props){
                  if(result){
                     if(result.password===user.password){
                         setCookie('username', result.user_name);
+                        setCookie('userid', result.user_id);
                         navigate('/dashboard');
                     } else {
                         alert('Invalid Password');

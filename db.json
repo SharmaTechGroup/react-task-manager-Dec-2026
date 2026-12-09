@@ -15,6 +15,35 @@
       "id": "QLV_Ps3FDdQ"
     }
   ],
-  "appointments": [],
+  "appointments": [
+    {
+      "title": "Client Meeting",
+      "description": "Prepare presentation for client meeting",
+      "date": "2026-12-12",
+      "user_id": "kiran_rao",
+      "id": "1TlH-Is2GSs"
+    },
+    {
+      "title": "John Birthday",
+      "description": "scheduled @ 9:00 PM, please collect GIFT",
+      "date": "2026-12-09",
+      "user_id": "david_nit",
+      "id": "Gs942BDX_lc"
+    },
+    {
+      "title": "Project Documentation",
+      "description": "Prepare project documents",
+      "date": "2026-12-11",
+      "user_id": "kiran_rao",
+      "id": "ROFfYLzBSjs"
+    },
+    {
+      "title": "React Proejct",
+      "description": "Task Manager App",
+      "date": "2026-12-17",
+      "user_id": "david_nit",
+      "id": "PBHNECi9pyU"
+    }
+  ],
   "$schema": "./node_modules/json-server/schema.json"
 }
