@@ -8,9 +8,10 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "api" : "npx json-server db.json"
+    "api": "npx json-server db.json"
   },
   "dependencies": {
+    "@reduxjs/toolkit": "^2.16.0",
     "axios": "^1.22.0",
     "bootstrap": "^5.3.9",
     "bootstrap-icons": "^1.13.2",
@@ -19,6 +20,7 @@
     "react": "^19.3.1",
     "react-cookie": "^8.1.2",
     "react-dom": "^19.3.1",
+    "react-redux": "^9.3.1",
     "react-router-dom": "^7.18.7",
     "yup": "^1.7.1"
   },

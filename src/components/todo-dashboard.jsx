@@ -1,9 +1,12 @@
 import axios from "axios";
 import { useFormik } from "formik";
 import moment from "moment/moment";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useCookies } from "react-cookie"
+import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
+import { addToShare } from "../slicers/task-slicer";
+import store from "../store/store";
 
 
 export function ToDoDashboard(){
@@ -11,7 +14,10 @@ export function ToDoDashboard(){
     const [cookies, setCookie, removeCookie] = useCookies(['username','userid']);
     const [appointments, setAppointments] = useState([{title:null, id:null, description:null, date:null, user_id:null}]);
     const [EditAppointment, setEditAppointment] = useState({title:null, id:null, description:null, date:null, user_id:null});
+    const [searchString, setSearchString] = useState(null);
+
     let navigate = useNavigate();
+    let dispatch = useDispatch();
 
 
     const NewAppointmentForm = useFormik({
@@ -51,14 +57,16 @@ export function ToDoDashboard(){
         navigate('/');
     }
 
-    function LoadAppointments(){
-        axios.get(`http://localhost:3000/appointments`)
+    
+    const LoadAppointments = useCallback(()=>{
+         axios.get(`http://localhost:3000/appointments`)
         .then(response=>{
             var filteredAppointments = response.data.filter(item=>item.user_id===cookies['userid']);
             setAppointments(filteredAppointments);
         })
-    }
+    },[])
 
+   
     useEffect(()=>{
         LoadAppointments();
     },[appointments])
@@ -77,12 +85,64 @@ export function ToDoDashboard(){
         setEditAppointment(appointment);
     }
 
+    function handleSearch(e){   
+        setSearchString(e.target.value);
+    }
+
+    const filteredAppointments = useMemo(()=>{
+
+            if(searchString===null){
+                 return appointments;
+            } else {
+                return appointments.filter(appointment=> appointment.title.toLowerCase().includes(searchString.toLowerCase()));
+            }
+
+    },[searchString, appointments])
+
+    function handleShareClick(appointment){
+        dispatch(addToShare(appointment));
+        alert('Appointment shared successfully..');
+    }
+
     return(
         <div className="bg-light p-2" style={{height:'500px'}}>
             <div className="d-flex justify-content-between">
                 <div>
                     <span className="fs-4 fw-bold">{cookies['username']} Dashboard</span>
                     <button data-bs-toggle="modal" data-bs-target="#newAppointment" className="btn btn-primary bi bi-pencil-square mx-2"> New Appointment</button>
+                    <button data-bs-toggle="offcanvas" data-bs-target="#shared" className="btn position-relative btn-warning bi bi-share mx-2">
+                        <span className="badge rounded rounded-circle bg-danger position-absolute"> {store.getState().sharedAppointmentsCount} </span>
+                    </button>
+                    <div id="shared" className="offcanvas offcanvas-end">
+                        <div className="offcanvas-header">
+                            <h2>Shared Appointments</h2>
+                            <button className="btn btn-close" data-bs-dismiss="offcanvas"></button>
+                        </div>
+                        <div className="offcanvas-body">
+                            <table className="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Title</th>
+                                        <th>Description</th>
+                                        <th>Date</th>
+                                        <th>By</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {
+                                        store.getState().sharedAppointments.map(appointment=>
+                                            <tr key={appointment.id}>
+                                                <td>{appointment.title}</td>
+                                                <td>{appointment.description}</td>
+                                                <td>{appointment.date}</td>
+                                                <td>{appointment.user_id}</td>
+                                            </tr>
+                                        )
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
                     <div className="modal fade" id="newAppointment">
                         <div className="modal-dialog">
                             <form onSubmit={NewAppointmentForm.handleSubmit}>
@@ -117,7 +177,7 @@ export function ToDoDashboard(){
                 </div>
                 <div>
                     <div className="input-group">
-                        <input type="text" placeholder="search appointments" className="form-control" />
+                        <input type="text" onChange={handleSearch} placeholder="search appointments" className="form-control" />
                         <button className="btn btn-warning bi bi-search"></button>
                     </div>
                 </div>
@@ -135,7 +195,10 @@ export function ToDoDashboard(){
                     </thead>
                     <tbody>
                         {
-                            appointments.map(appointment=>
+                            (filteredAppointments.length===0)?
+                            <tr><td colSpan={4}> No Records Found </td></tr>
+                            :
+                            filteredAppointments.map(appointment=>
                                 <tr key={appointment.id}>
                                     <td>{appointment.title}</td>
                                     <td>{appointment.description}</td>
@@ -168,12 +231,14 @@ export function ToDoDashboard(){
                                                 <div className="modal-footer">
                                                     <button type="submit" className="btn btn-primary" data-bs-dismiss="modal">Add</button>
                                                     <button type="button" className="btn btn-warning" data-bs-dismiss="modal">Cancel</button>
+                                                    
                                                 </div>
                                             </div>
                                             </form>
                                         </div>
                                     </div>
                                         <button onClick={()=>handleDeleteClick(appointment.id)} className="btn btn-danger bi bi-trash-fill"></button>
+                                        <button onClick={()=>handleShareClick(appointment)} type="button" className="btn btn-dark mx-2 bi bi-share-fill"></button>
                                     </td>
                                 </tr>
                             )
